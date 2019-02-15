@@ -11,7 +11,7 @@ MVP，即Model(模型)、View(视图)、Presenter(主持人)。MVP是从经典�
 * 我们可以将一个Presenter用于多个视图，而不需要改变Presenter的逻辑。这个特性非常的有用，因为视图的变化总是比模型的变化频繁。
 * 如果我们把逻辑放在Presenter中，那么我们就可以脱离用户接口来测试这些逻辑。
 
-**使用：**
+**简单封装：**
 
 通过基类来进行简单封装，简化使用
 
@@ -110,5 +110,63 @@ MVP，即Model(模型)、View(视图)、Presenter(主持人)。MVP是从经典�
          }
      }}
  
- 
+ 4.针对Fragment创建BaseFragment
+
+    `
+
+    public abstract class BaseFragment<P extends BasePresenter> extends RxFragment implements BaseView {
+        protected Context mContext;
+        public P presenter;
+        protected View view;
+        protected Unbinder unbinder;
+
+        public BaseFragment() {
+        }
+
+        @Nullable
+        @Override
+        public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+            presenter = initPresenter();
+            view = inflater.inflate(getLayoutId(), container, false);
+            unbinder = ButterKnife.bind(this, view);
+            mContext=getActivity();
+            onCreateView();
+            return view;
+        }
+
+        /**
+         * 布局id
+         *
+         * @return
+         */
+        public abstract int getLayoutId();
+
+        /**
+         * onCreateView
+         */
+        public abstract void onCreateView();
+
+        public abstract P initPresenter();
+
+        @Override
+        public Context mContext() {
+            return mContext;
+        }
+
+        @Override
+        public void onDestroy() {
+            super.onDestroy();
+            unbinder.unbind();
+        }
+    }
+
+**使用：**
    
+   
+1.    创建view 继承BaseView
+1.    创建presenter 继承Basepresenter
+1.    创建Activty继承BaseActivity 或创建Fragment 继承 BaseFragment
+
+   在presenter中处理数据，通过view传回Activity/Fragment
+   
+    
