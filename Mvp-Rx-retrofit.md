@@ -39,7 +39,7 @@ MVP，即Model(模型)、View(视图)、Presenter(主持人)。MVP是从经典�
     protected V view;
     private WeakReference<V> weakReference;
 
-    public BasePresenter() {
+    public BasePresenter(V view) {
         weakReference = new WeakReference<>(view);
         this.view = weakReference.get();
         init();
